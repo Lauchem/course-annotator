@@ -12,6 +12,7 @@
 
 - ✅ 允许：个人上课学习、研究、修改、分享（需署名且同样禁止商用）
 - ❌ 禁止：出售 / 收费分发、在公司商业环境作为生产工具、打包进任何收费产品
+- ❌ **特别声明**：**禁止基于本项目二次开发（修改 / 改编 / 重构 / 衍生创作）后再进行任何商业使用**；无论修改程度如何，衍生作品均继续受本非商业条款约束，不得以改名、重新打包等方式规避
 
 商业授权请联系作者。详见 [LICENSE](LICENSE)。
 
@@ -46,10 +47,10 @@
 
 ## 下载与安装
 
-在仓库的 `releases/` 目录下载安装包，或前往 GitHub Releases 页面下载：
+前往 [GitHub Releases 页面](https://github.com/Lauchem/course-annotator/releases/tag/v1.0) 下载安装包：
 
-- **`网课标注_v1.0_精简版_x86.exe`**（约 58 MB，推荐）：32 位程序，兼容 32 / 64 位 Windows 10 / 11。
-- **`网课标注_v1.0_安装版_x64.exe`**（约 67 MB）：64 位程序，架构与系统一致。
+- **[CourseAnnotator_v1.0_x86.exe](https://github.com/Lauchem/course-annotator/releases/download/v1.0/CourseAnnotator_v1.0_x86.exe)**（约 58 MB，推荐）：32 位程序，兼容 32 / 64 位 Windows 10 / 11。
+- **[CourseAnnotator_v1.0_x64.exe](https://github.com/Lauchem/course-annotator/releases/download/v1.0/CourseAnnotator_v1.0_x64.exe)**（约 67 MB）：64 位程序，架构与系统一致。
 
 双击安装，桌面与开始菜单会生成「网课标注」快捷方式。默认安装目录为 `...\Programs\course-annotator`。
 
