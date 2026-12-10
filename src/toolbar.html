@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>网课标注控制条</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="toolbar.css">
+</head>
+<body>
+  <div id="bar"><div id="inner">
+    <div class="drag-area">
+      <button id="btn-mode" class="logo-btn" title="点击切换 简易/完整 控制条">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="#fff"/></svg>
+      </button>
+      <span class="title">网课标注</span>
+      <span class="status" id="status">已关闭</span>
+    </div>
+
+    <button id="btn-toggle" class="btn primary">开启标注</button>
+
+    <div class="sep"></div>
+
+    <div class="group tools" id="tools">
+      <button class="tool active" data-tool="pen" title="自由画笔" aria-label="画笔">✎</button>
+      <button class="tool" data-tool="line" title="直线：按住拖动绘制" aria-label="直线">╱</button>
+      <button class="tool" data-tool="rect" title="矩形" aria-label="矩形">▭</button>
+      <button class="tool" data-tool="ellipse" title="椭圆" aria-label="椭圆">◯</button>
+      <button class="tool" data-tool="arrow" title="箭头" aria-label="箭头">↗</button>
+      <button class="tool" data-tool="text" title="文字：点击画板后输入" aria-label="文字">T</button>
+      <button class="tool tool-svg" data-tool="select" title="小手：点选标注后可移动、缩放、删除" aria-label="选择">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 0 1 4 0v6c0 4.4-3.6 8-8 8h-2c-2.8 0-5.2-1.4-6.6-3.6L2 15.2"/></svg>
+      </button>
+    </div>
+
+    <div class="sep"></div>
+
+    <button id="btn-freeze" class="btn freeze" title="定格当前画面：截取画板区域，在其上稳定标注">⧉ 定格</button>
+
+    <!-- 定格后依次：调整画板、清空；简易/收起态也保留 -->
+    <div class="sep"></div>
+    <div class="group" id="quick-ops">
+      <button id="btn-adjust" class="btn" title="显示画板边界并调整画布大小">调整画板</button>
+      <button id="btn-clear" class="btn" title="清空 (Ctrl+E)">清空</button>
+      <button id="btn-undo" class="btn only-full" title="撤销 (Ctrl+Z)">↶</button>
+    </div>
+
+    <div class="sep only-full"></div>
+
+    <div class="group colors only-full" id="colors">
+      <button class="color active" data-color="#ff2d2d" style="--c:#ff2d2d" title="红色"></button>
+      <button class="color" data-color="#ffcc00" style="--c:#ffcc00" title="黄色"></button>
+      <button class="color" data-color="#34c759" style="--c:#34c759" title="绿色"></button>
+      <button class="color" data-color="#0a84ff" style="--c:#0a84ff" title="蓝色"></button>
+      <button class="color" data-color="#ffffff" style="--c:#ffffff" title="白色"></button>
+      <button class="color" data-color="#000000" style="--c:#000000" title="黑色"></button>
+      <button class="color" data-color="#ff9500" style="--c:#ff9500" title="橙色"></button>
+      <button class="color" data-color="#bf5af2" style="--c:#bf5af2" title="紫色"></button>
+    </div>
+
+    <div class="sep only-full"></div>
+
+    <div class="group only-full">
+      <span class="label">粗细</span>
+      <input type="range" id="size" min="1" max="24" value="4">
+      <span class="size-val" id="size-val">4</span>
+    </div>
+
+    <div class="sep only-full"></div>
+
+    <div class="group only-full" id="sys-group">
+      <button id="btn-full" class="btn" title="画板铺满全屏，再点一次退出 (Esc)">全屏</button>
+      <button id="btn-save" class="btn" title="保存标注图片 (Ctrl+S)">保存</button>
+      <button id="btn-top" class="btn active" title="置顶开关">置顶</button>
+      <button id="btn-settings" class="btn icon-btn" title="设置（快捷键）" aria-label="设置">⚙</button>
+      <button id="btn-hide" class="btn icon-btn" title="隐藏：收起为悬浮小图标" aria-label="隐藏">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button id="btn-min" class="btn icon-btn" title="最小化到任务栏（点任务栏图标恢复）" aria-label="最小化"><span class="min-line"></span></button>
+      <button id="btn-close" class="btn icon-btn danger" title="关闭：驻留任务栏托盘（右键托盘可退出）" aria-label="关闭">✕</button>
+    </div>
+
+    <button id="btn-collapse" class="btn collapse-btn" title="收回/展开 右侧按钮">«</button>
+
+    <!-- 简易模式专用系统按钮：收起状态下仍可隐藏/最小化/关闭 -->
+    <div class="group only-simple" id="simple-sys">
+      <button id="btn-settings-s" class="btn icon-btn" title="设置（快捷键）" aria-label="设置">⚙</button>
+      <button id="btn-hide-s" class="btn icon-btn" title="隐藏：收起为悬浮小图标" aria-label="隐藏">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button id="btn-min-s" class="btn icon-btn" title="最小化到任务栏" aria-label="最小化"><span class="min-line"></span></button>
+      <button id="btn-close-s" class="btn icon-btn danger" title="关闭：驻留任务栏托盘" aria-label="关闭">✕</button>
+    </div>
+  </div></div>
+  <script src="toolbar.js"></script>
+</body>
+</html>

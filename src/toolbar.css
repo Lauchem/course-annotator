@@ -1,0 +1,105 @@
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  overflow: hidden; background: transparent;
+  font-family: var(--font);
+  -webkit-user-select: none; user-select: none;
+}
+
+#bar {
+  position: absolute; inset: 6px;
+  display: flex; align-items: center;  /* 内容相对背景条上下严格居中 */
+  padding: 6px 12px; border-radius: 14px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--stroke);
+  color: var(--text); font-size: 12.5px; white-space: nowrap;
+  -webkit-app-region: drag;
+}
+#inner { display: flex; align-items: center; gap: 9px; width: max-content; }
+#bar button, #bar input, #bar .group { -webkit-app-region: no-drag; }
+
+.drag-area { display: flex; align-items: center; gap: 7px; padding: 0 2px; }
+.logo-btn {
+  width: 26px; height: 26px; padding: 0;
+  border: none; border-radius: 8px;
+  background: var(--brand-grad); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .12s, filter .12s;
+}
+.logo-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.title { font-weight: 700; font-size: 13px; letter-spacing: .3px; }
+.status {
+  font-size: 11px; padding: 3px 9px; border-radius: 999px;
+  background: var(--bg-inset); border: 1px solid var(--stroke); color: var(--text-3);
+}
+.status.on { background: rgba(52,199,89,.18); border-color: rgba(52,199,89,.4); color: #5ce08a; }
+
+.group { display: flex; align-items: center; gap: 5px; }
+.tools { gap: 3px; background: var(--bg-inset); padding: 3px; border-radius: 9px; border: 1px solid var(--stroke); }
+.tool {
+  width: 28px; height: 26px; padding: 0; border-radius: 6px;
+  border: 1px solid transparent; background: transparent; color: var(--text-2);
+  font-size: 15px; line-height: 1; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .12s;
+}
+.tool:hover { background: rgba(255,255,255,.12); color: #fff; }
+.tool.active { background: var(--brand-grad); color: #fff; border-color: var(--brand-2); }
+.tool-svg { padding: 0; }
+.tools .tool-svg svg { display: block; color: inherit; }
+.tools .tool-svg:hover svg { color: #fff; }
+.tools .tool-svg.active svg { color: #fff; }
+.sep { width: 1px; height: 22px; background: var(--stroke-2); }
+.label { color: var(--text-2); font-size: 11px; }
+
+.colors { gap: 7px; }
+.color {
+  width: 19px; height: 19px; padding: 0; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.25); background: var(--c);
+  cursor: pointer; transition: transform .12s, box-shadow .12s;
+}
+.color:hover { transform: scale(1.18); }
+.color.active { box-shadow: 0 0 0 2px var(--bg-glass), 0 0 0 4px #fff; transform: scale(1.12); }
+
+input[type="range"] {
+  width: 82px; height: 4px; appearance: none;
+  background: rgba(255,255,255,.22); border-radius: 3px; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none; width: 14px; height: 14px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--brand-2); cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+.size-val { width: 16px; text-align: center; color: var(--text-2); }
+
+/* 简易模式：隐藏 only-full，显示 only-simple（尾部系统按钮） */
+#bar.simple .only-full { display: none !important; }
+.only-simple { display: none !important; }
+#bar.simple .only-simple { display: flex !important; }
+#bar.simple #btn-collapse { transform: rotate(180deg); }
+/* 简易模式尾部系统按钮组：留白 + 分隔线 */
+#simple-sys { gap: 4px; position: relative; }
+#simple-sys::before {
+  content: ''; position: absolute; left: -9px; top: 50%; transform: translateY(-50%);
+  width: 1px; height: 18px; background: var(--stroke-2);
+}
+.collapse-btn {
+  position: relative;
+  width: 30px; min-width: 30px; padding: 0;  /* 固定宽度，避免 « / » 字形宽度不同导致反复折叠后宽度漂移 */
+  margin-left: 12px; /* 与关闭按钮拉开留白，像左侧 logo 一样不贴边 */
+  font-size: 13px; color: var(--text-3);
+}
+/* 折叠按钮前的细分隔线，明确分隔系统区与折叠区 */
+.collapse-btn::before {
+  content: ''; position: absolute; left: -7px; top: 50%; transform: translateY(-50%);
+  width: 1px; height: 18px; background: var(--stroke-2);
+}
+.collapse-btn:hover { color: #fff; background: rgba(255,255,255,.14); }
+/* 折叠态 / 简易态：尾部只剩折叠按钮，给它比展开态更明确的留白与分隔线 */
+#bar.folded .collapse-btn,
+#bar.simple .collapse-btn { margin-left: 22px; }
+#bar.folded .collapse-btn::before,
+#bar.simple .collapse-btn::before { left: -12px; height: 20px; }
+/* 系统按钮组被收回 */
+#bar.folded #sys-group { display: none !important; }

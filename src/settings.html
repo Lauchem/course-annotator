@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>网课标注 · 设置</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">
+        <svg viewBox="0 0 24 24" width="25" height="25"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="#fff"/></svg>
+      </div>
+      <div>
+        <h1>快捷键设置</h1>
+        <p>点击右侧按钮后按下组合键即可录制，全局生效无需焦点</p>
+      </div>
+      <span class="badge">全局生效</span>
+    </header>
+
+    <div class="section-title">全局快捷键</div>
+    <section id="list">
+      <div class="row" data-key="toggleAnnotate">
+        <div class="meta"><div class="name">开启 / 关闭标注</div><div class="desc">在书写模式与穿透模式间切换</div></div>
+        <button class="rec" data-key="toggleAnnotate">—</button>
+      </div>
+      <div class="row" data-key="exitFullscreen">
+        <div class="meta"><div class="name">退出全屏</div><div class="desc">仅在全屏状态下生效</div></div>
+        <button class="rec" data-key="exitFullscreen">—</button>
+      </div>
+      <div class="row" data-key="showAll">
+        <div class="meta"><div class="name">显示 / 恢复画板</div><div class="desc">从悬浮球或托盘状态恢复</div></div>
+        <button class="rec" data-key="showAll">—</button>
+      </div>
+      <div class="row" data-key="minimize">
+        <div class="meta"><div class="name">最小化到任务栏</div><div class="desc">像普通软件一样最小化，点任务栏图标恢复</div></div>
+        <button class="rec" data-key="minimize">—</button>
+      </div>
+      <div class="row" data-key="tray">
+        <div class="meta"><div class="name">驻留系统托盘</div><div class="desc">隐藏全部窗口，右键托盘图标操作</div></div>
+        <button class="rec" data-key="tray">—</button>
+      </div>
+      <div class="row" data-key="clear">
+        <div class="meta"><div class="name">清空标注</div><div class="desc">移除画布上的全部标记</div></div>
+        <button class="rec" data-key="clear">—</button>
+      </div>
+    </section>
+
+    <div class="hint" id="hint">提示：单个 Esc、功能键（F1–F12）也可直接录制；设置会自动保存。</div>
+
+    <footer>
+      <button id="btn-reset" class="ghost">恢复默认</button>
+      <div class="spacer"></div>
+      <button id="btn-cancel" class="ghost">取消</button>
+      <button id="btn-save" class="primary">保存并应用</button>
+    </footer>
+  </div>
+  <script src="settings.js"></script>
+</body>
+</html>

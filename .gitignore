@@ -1,0 +1,20 @@
+# 依赖
+node_modules/
+
+# 构建产物
+dist/
+*.log
+
+# 安装包较大，仅通过 GitHub Releases 分发，不纳入 git 仓库
+releases/*.exe
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 临时文件
+_*.js
+_*.html
+*.tmp
