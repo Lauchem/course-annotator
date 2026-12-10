@@ -1,0 +1,46 @@
+{
+  "name": "course-annotator",
+  "version": "1.0.0",
+  "description": "网课标注 - 透明置顶勾画工具",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --x64",
+    "build:ia32": "electron-builder --win --ia32"
+  },
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.course.annotator",
+    "productName": "网课标注",
+    "directories": {
+      "output": "dist"
+    },
+    "asar": true,
+    "compression": "maximum",
+    "electronLanguages": ["zh-CN", "en-US"],
+    "removePackageScripts": true,
+    "files": [
+      "*.js", "*.html", "*.css", "*.png", "package.json",
+      "!_*.js", "!_*.html", "!_verify*"
+    ],
+    "win": {
+      "icon": "app-icon.png",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "artifactName": "网课标注_v1.0_安装版_x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "网课标注",
+      "runAfterFinish": false,
+      "language": "2052"
+    }
+  }
+}

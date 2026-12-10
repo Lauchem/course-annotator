@@ -1,0 +1,52 @@
+/* ===== 统一设计令牌 —— 网课标注 v1.9 ===== */
+:root{
+  --bg-glass: rgba(18,22,30,.92);
+  --bg-elev: rgba(38,43,55,.94);
+  --bg-elev-2: rgba(50,56,70,.94);
+  --bg-inset: rgba(8,11,16,.42);
+  --stroke: rgba(255,255,255,.10);
+  --stroke-2: rgba(255,255,255,.18);
+  --text: #f2f4f8;
+  --text-2: #aab2c0;
+  --text-3: #7b8494;
+  --brand-1: #57adff;
+  --brand-2: #1a86ff;
+  --brand-3: #0a5fd6;
+  --brand-grad: linear-gradient(135deg,#57adff 0%,#1a86ff 55%,#0a5fd6 100%);
+  --danger: #ff5f57;
+  --success: #34c759;
+  --warn: #ffb020;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 10px 36px rgba(0,0,0,.45);
+  --font: "Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+button,input{font-family:inherit}
+button{outline:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* 通用按钮：全应用统一 */
+.btn{
+  height:30px; padding:0 13px; border-radius:9px;
+  border:1px solid var(--stroke-2);
+  background:rgba(255,255,255,.06); color:var(--text);
+  font-size:12.5px; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  transition:background .15s,border-color .15s,transform .08s,box-shadow .15s,filter .15s;
+  white-space:nowrap;
+}
+.btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.30)}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:var(--brand-grad);border-color:#2a8fff;color:#fff;font-weight:700;box-shadow:0 3px 12px rgba(26,134,255,.35)}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.primary.on{background:linear-gradient(135deg,#ff7b6b,#ff3b30);border-color:#ff5f57;box-shadow:0 3px 12px rgba(255,59,48,.35)}
+.btn.icon-btn{width:30px;padding:0;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}
+.min-line{display:block;width:12px;height:2px;border-radius:1px;background:currentColor}
+.btn.danger{color:#ff9d96}
+.btn.active{background:rgba(26,134,255,.28);border-color:rgba(87,173,255,.6);color:#bfe0ff}
+.btn.on{background:rgba(255,95,87,.22);border-color:rgba(255,95,87,.6);color:#ff9d96}
+.btn.freeze{background:rgba(26,134,255,.16);border-color:rgba(87,173,255,.45);color:#bfe0ff}
+.btn.freeze.on{background:var(--brand-grad);border-color:#2a8fff;color:#fff;font-weight:700;box-shadow:0 3px 12px rgba(26,134,255,.4)}
