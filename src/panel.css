@@ -10,6 +10,10 @@ html, body {
   touch-action: none; background: transparent;
 }
 body.annotating #board { cursor: crosshair; }
+/* 橡皮擦：橡皮形状光标，热点落在橡皮左下角 */
+body[data-tool="eraser"].annotating #board {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24'%3E%3Cpath d='M7.5 17.5l-3.2-3.2a1.8 1.8 0 0 1 0-2.5l7.8-7.8a1.8 1.8 0 0 1 2.5 0l4.5 4.5a1.8 1.8 0 0 1 0 2.5L12.5 18.5H7.5z' fill='%23ffffff' stroke='%23111111' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M8.8 18.5H20' stroke='%23111111' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") 8 19, cell;
+}
 /* 可调整态：画布显示移动光标，提示可拖动移位 */
 body.adjustable #board { cursor: move; }
 
@@ -84,3 +88,26 @@ body.adjustable #corner-label { opacity: 1; }
   opacity: 0; transition: opacity .2s;
 }
 body.frozen #frozen-label { opacity: 1; }
+
+/* 右键长按 3 秒清空提示 */
+#hold-hint {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 30; pointer-events: none;
+  padding: 11px 18px 13px; border-radius: 10px;
+  background: rgba(18, 22, 30, .88);
+  color: #fff; font-size: 13px; font-weight: 600;
+  text-align: center; white-space: nowrap;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+  opacity: 0; transition: opacity .15s;
+}
+#hold-hint.show { opacity: 1; }
+#hold-hint .hold-bar {
+  display: block; width: 150px; height: 4px; margin-top: 9px;
+  border-radius: 2px; background: rgba(255, 255, 255, .22); overflow: hidden;
+}
+#hold-hint .hold-bar i { display: block; width: 0; height: 100%; background: #0a84ff; }
+#hold-hint.show .hold-bar i { animation: hold-fill 1s linear forwards; }
+@keyframes hold-fill { to { width: 100%; } }
+#hold-hint.done { background: rgba(10, 132, 255, .92); }
+#hold-hint.done .hold-bar { display: none; }

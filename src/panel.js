@@ -11,8 +11,10 @@ let adjustable = false;    // 画板可调整大小/位置（标注关闭 + 定�
 let panelDrag = null;      // 画布拖动移位状态 { sx, sy, bx, by, cx, cy, raf, lastX, lastY }
 let color = '#ff2d2d';
 let size = 4;
-let tool = 'pen';          // pen | line | rect | ellipse | arrow | text | select
+let tool = 'pen';          // pen | line | rect | ellipse | arrow | text | select | eraser
+let eraserDown = false;    // 橡皮擦按住拖动状态
 let strokes = [];
+let redoStack = [];        // 撤销/删除的笔画留存，供「反撤销」恢复；新增绘制时清空
 let current = null;
 let rafId = null;
 let resizeState = null;    // { sx, sy, bounds, cx, cy, raf, lastW, lastH }
@@ -37,7 +39,68 @@ bridge.onInitState((s) => {
     adjustable = s.canAdjust;
     document.body.classList.toggle('adjustable', adjustable);
   }
+  applyCursor();
 });
+
+/* ==================== 动态光标：画笔/橡皮随粗细变化 ==================== */
+function cursorFromSvg(svg, hx, hy, fallback) {
+  const uri = 'data:image/svg+xml,' + encodeURIComponent(svg);
+  return `url("${uri}") ${Math.round(hx)} ${Math.round(hy)}, ${fallback}`;
+}
+
+/* 小手工具光标：默认手形；点在缩放手柄上按角落方向变成箭头 */
+function selectCursorFor(corner, dragging) {
+  if (corner) {
+    // 四角缩放 → 对应双向箭头
+    if (corner === 'nw' || corner === 'se') return 'nwse-resize';
+    if (corner === 'ne' || corner === 'sw') return 'nesw-resize';
+  }
+  return dragging ? 'grabbing' : 'grab';  // 拖动中握拳，其余张开小手
+}
+
+function applyCursor() {
+  // 非标注态 / 可调整态交给 CSS（move 光标），不覆盖
+  if (!annotating || adjustable) { canvas.style.cursor = ''; return; }
+
+  if (tool === 'pen') {
+    // 自由画笔：换回上一版的斜置铅笔造型，笔尖仍与落点圆圈、热点重合不再偏移；
+    // 圆圈半径 = 实际线宽，随粗细实时变化
+    const R = Math.max(2, size / 2);
+    const hx = Math.ceil(R + 6), hy = 22;          // 铅笔尖 (2,21) 平移到 (hx,hy)
+    const W = Math.ceil(hx + 20), H = Math.ceil(hy + R + 6);
+    const c = /^#[0-9a-f]{6}$/i.test(color || '') ? color : '#ff2d2d';
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'>`
+      + `<circle cx='${hx}' cy='${hy}' r='${R}' fill='${c}' fill-opacity='0.28' stroke='${c}' stroke-width='1.4'/>`
+      + `<g transform='translate(${hx - 2},${hy - 21})'>`
+      + `<path d='M2 15 L13 2 L17 6 L6 19 L2 21 Z' fill='#ffffff' stroke='#111111' stroke-width='1.3' stroke-linejoin='round' vector-effect='non-scaling-stroke'/>`
+      + `<path d='M6 19 L2 21 L3 16 Z' fill='#111111'/>`
+      + `</g></svg>`;
+    canvas.style.cursor = cursorFromSvg(svg, hx, hy, 'crosshair');
+  } else if (tool === 'select') {
+    // 小手工具：默认小手形状；悬停缩放手柄/拖动缩放时切换为对应方向的箭头
+    canvas.style.cursor = selectCursorFor(null, false);
+  } else if (tool === 'text') {
+    // 文字工具：输入竖线（I-beam），与真正的文字输入一致
+    canvas.style.cursor = 'text';
+  } else if (tool === 'eraser') {
+    // 橡皮光标：整块橡皮等比放大，擦头宽度≈实际擦除直径(2r)，无灰底/虚线框；
+    // 热点落在擦头中心，范围与可擦除区域一致，随粗细实时变化
+    const r = Math.max(5, size);
+    const scale = (2 * r) / 14;
+    const W = Math.ceil(r * 2 + 24);
+    const hx = W / 2, hy = W / 2;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${W}' viewBox='0 0 ${W} ${W}'>`
+      + `<g transform='translate(${hx},${hy}) scale(${scale.toFixed(3)}) translate(-11,-12)'>`
+      + `<path d='M4.7 15.3l-1.4-1.4a2 2 0 0 1 0-2.8l7.1-7.1a2 2 0 0 1 2.8 0l4.9 4.9a2 2 0 0 1 0 2.8L12.6 19H8.5z' fill='#ffffff' stroke='#111111' stroke-width='1.6' stroke-linejoin='round' vector-effect='non-scaling-stroke'/>`
+      + `<path d='M9 7l6.5 6.5' stroke='#111111' stroke-width='1.4' vector-effect='non-scaling-stroke'/>`
+      + `<path d='M8.5 20H20' stroke='#111111' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/>`
+      + `</g></svg>`;
+    canvas.style.cursor = cursorFromSvg(svg, hx, hy, 'cell');
+  } else {
+    // 直线/矩形/椭圆/箭头/小手/文字：清空内联样式，交回 CSS 默认光标（十字箭头）
+    canvas.style.cursor = '';
+  }
+}
 
 /* 面板内任何按下（画布/文字浮层/缩放手柄）都先标记，主进程据此忽略随后 focus，
    避免“开始绘制时画板自动最小化” */
@@ -260,11 +323,62 @@ function drawSelection() {
   ctx.restore();
 }
 
+/* 撤销/删除的笔画进入重做栈，最多保留 200 笔 */
+function pushRedo(s) {
+  if (!s) return;
+  redoStack.push(cloneStroke(s));
+  if (redoStack.length > 200) redoStack.shift();
+}
+function clearRedo() { redoStack = []; }
+
 function deleteSelected() {
   if (selectedIndex < 0) return;
+  pushRedo(strokes[selectedIndex]);
   strokes.splice(selectedIndex, 1);
   selectedIndex = -1;
   requestRedraw();
+}
+
+/* 橡皮擦：只擦掉划过的片段。
+   自由画笔按点切段（半径跟随粗细），其他形状命中则整笔删除。 */
+function eraseAt(p) {
+  const r = Math.max(5, size); // 橡皮半径跟随粗细滑块
+  let changed = false;
+  const next = [];
+  for (const s of strokes) {
+    if (s.tool === 'pen' && s.points && s.points.length > 1) {
+      const segs = [];
+      let seg = [];
+      for (const pt of s.points) {
+        if (Math.hypot(pt.x - p.x, pt.y - p.y) <= r) {
+          if (seg.length) { segs.push(seg); seg = []; }
+        } else {
+          seg.push(pt);
+        }
+      }
+      if (seg.length) segs.push(seg);
+      if (segs.length === 1 && segs[0].length === s.points.length) {
+        next.push(s); // 完全没碰到
+      } else {
+        changed = true;
+        pushRedo(s);  // 原笔进重做栈，反撤销可恢复整笔
+        for (const part of segs) {
+          if (part.length >= 2) next.push({ ...s, points: part });
+        }
+      }
+    } else if (hitStroke(s, p)) {
+      changed = true;
+      pushRedo(s);
+    } else {
+      next.push(s);
+    }
+  }
+  if (changed) {
+    strokes = next;
+    selectedIndex = -1;
+    requestRedraw();
+  }
+  return changed;
 }
 
 /* ==================== 绘制交互 ==================== */
@@ -296,6 +410,14 @@ canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   const p = getPoint(e);
 
+  if (tool === 'eraser') {
+    e.preventDefault();
+    eraserDown = true;
+    canvas.setPointerCapture(e.pointerId);
+    eraseAt(p);
+    return;
+  }
+
   if (tool === 'select') {
     // 先看是否点在选中框的手柄上 → 缩放
     if (selectedIndex >= 0 && strokes[selectedIndex]) {
@@ -304,6 +426,7 @@ canvas.addEventListener('pointerdown', (e) => {
       if (corner) {
         canvas.setPointerCapture(e.pointerId);
         selectDrag = { mode: 'resize', start: p, orig: cloneStroke(strokes[selectedIndex]), bbox: b, corner, origIndex: selectedIndex };
+        canvas.style.cursor = selectCursorFor(corner, true);  // 缩放箭头
         return;
       }
     }
@@ -313,6 +436,7 @@ canvas.addEventListener('pointerdown', (e) => {
     if (idx >= 0) {
       canvas.setPointerCapture(e.pointerId);
       selectDrag = { mode: 'move', start: p, orig: cloneStroke(strokes[idx]), origIndex: idx };
+      canvas.style.cursor = selectCursorFor(null, true);  // 拖动中握拳
     }
     requestRedraw();
     return;
@@ -374,6 +498,20 @@ canvas.addEventListener('pointermove', (e) => {
     requestRedraw();
     return;
   }
+  if (eraserDown) {
+    e.preventDefault();
+    eraseAt(getPoint(e));
+    return;
+  }
+  // 小手工具：悬停在选中框手柄上 → 箭头，否则手形（即时反馈，不必按下）
+  if (tool === 'select' && !selectDrag && annotating && !adjustable) {
+    const hp = getPoint(e);
+    let corner = null;
+    if (selectedIndex >= 0 && strokes[selectedIndex]) {
+      corner = hitHandle(hp, getStrokeBBox(strokes[selectedIndex]));
+    }
+    canvas.style.cursor = selectCursorFor(corner, false);
+  }
   if (!current) return;
   e.preventDefault();
   const p = getPoint(e);
@@ -386,7 +524,10 @@ canvas.addEventListener('pointermove', (e) => {
   requestRedraw();
 });
 
-function endSelect() { selectDrag = null; }
+function endSelect() {
+  selectDrag = null;
+  if (tool === 'select') canvas.style.cursor = selectCursorFor(null, false);  // 松开恢复手形
+}
 
 function endStroke(e) {
   if (panelDrag) {
@@ -395,13 +536,14 @@ function endStroke(e) {
     panelDrag = null;
     return;
   }
+  if (eraserDown) { eraserDown = false; return; }
   if (selectDrag) { endSelect(); return; }
   if (!current) return;
   current.points.push(getPoint(e));
   const pts = current.points;
   const tooSmall = current.tool !== 'pen' && pts.length >= 2 &&
     Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) < 3;
-  if (!tooSmall) strokes.push(current);
+  if (!tooSmall) { strokes.push(current); clearRedo(); }
   current = null;
   requestRedraw();
 }
@@ -446,6 +588,7 @@ function commitText() {
   closeTextEditor();
   if (text) {
     strokes.push({ tool: 'text', color, size, text, x, y });
+    clearRedo();
     requestRedraw();
   }
 }
@@ -467,6 +610,7 @@ bridge.onAnnotatingChanged((value) => {
   annotating = value;
   document.body.classList.toggle('annotating', annotating);
   if (!annotating) { closeTextEditor(); selectedIndex = -1; requestRedraw(); }
+  applyCursor();
 });
 
 bridge.onAdjustModeChanged((value) => {
@@ -477,6 +621,7 @@ bridge.onAdjustModeChanged((value) => {
 bridge.onAdjustableChanged((value) => {
   adjustable = !!value;
   document.body.classList.toggle('adjustable', adjustable);
+  applyCursor();
   if (!adjustable) {
     // 锁定瞬间撤销未完成的拖动/缩放，避免标注开启后画板仍在移动
     if (panelDrag) { if (panelDrag.raf) cancelAnimationFrame(panelDrag.raf); panelDrag = null; }
@@ -486,24 +631,38 @@ bridge.onAdjustableChanged((value) => {
 
 bridge.onCommand((cmd, payload) => {
   if (cmd === 'undo') {
+    if (strokes.length) pushRedo(strokes[strokes.length - 1]);
     strokes.pop();
     if (selectedIndex >= strokes.length) selectedIndex = -1;
     requestRedraw();
+  } else if (cmd === 'redo') {
+    const s = redoStack.pop();
+    if (s) {
+      strokes.push(cloneStroke(s));
+      selectedIndex = -1;
+      requestRedraw();
+    }
   } else if (cmd === 'clear') {
     strokes = [];
     current = null;
     selectedIndex = -1;
+    clearRedo();
     requestRedraw();
   } else if (cmd === 'delete-selected') {
     deleteSelected();
   } else if (cmd === 'color') {
     color = payload;
+    applyCursor();
   } else if (cmd === 'size') {
     size = payload;
+    applyCursor();
   } else if (cmd === 'tool') {
     tool = payload || 'pen';
+    document.body.dataset.tool = tool;
+    eraserDown = false;
     if (tool !== 'text') closeTextEditor();
     if (tool !== 'select') { selectedIndex = -1; requestRedraw(); }
+    applyCursor();
   } else if (cmd === 'freeze') {
     frozenImg = new Image();
     frozenImg.src = payload;
@@ -542,18 +701,133 @@ window.getBoardDataURL = () => {
   return off.toDataURL('image/png');
 };
 
-/* ==================== 双击右键：退出标注 ==================== */
-let lastRightClick = 0;
+/* ==================== 右键手势：单击撤销 / 双击退出 / 长按 3 秒清空 ====================
+   分层规则，互不误触：
+   - 只有「空白处」按下右键才启动长按清空；按在标注上不启动、不弹提示；
+   - 提示条在按住满 2 秒后才出现，满 3 秒才清空；提前松开全部取消；
+   - contextmenu 只记录意图，撤销延迟 470ms 执行，避开双击退出判定；
+   - 单击在标注上 → 删除该条；单击在空白处 → 撤销最后一笔（可连续撤销到空）。
+*/
+let lastRightClickAt = 0;
+let rightHeld = false;
+let rightHoldTimer = null;
+let rightHoldFired = false;
+let hintTimer = null;
+let pendingUndoTimer = null;
+let pendingUndoHit = false;
+let pendingUndoIndex = -1;
+let doneHintTimer = null;
+
+const holdHintEl = () => document.getElementById('hold-hint');
+const holdTitleEl = () => document.getElementById('hold-title');
+
+function showHoldHint() {
+  const el = holdHintEl();
+  if (!el) return;
+  if (doneHintTimer) { clearTimeout(doneHintTimer); doneHintTimer = null; }
+  el.classList.remove('done');
+  if (holdTitleEl()) holdTitleEl().textContent = '按住右键 3 秒清空全部标注';
+  el.classList.remove('show');
+  void el.offsetWidth; // 重置 CSS 进度动画
+  el.classList.add('show');
+}
+
+function hideHoldHint() {
+  const el = holdHintEl();
+  if (!el) return;
+  el.classList.remove('show', 'done');
+}
+
+function showClearedHint() {
+  const el = holdHintEl();
+  if (!el) return;
+  if (holdTitleEl()) holdTitleEl().textContent = '✓ 已清空全部标注';
+  el.classList.add('done');
+  doneHintTimer = setTimeout(() => {
+    hideHoldHint();
+    doneHintTimer = null;
+  }, 1200);
+}
+
+function cancelPendingUndo() {
+  if (pendingUndoTimer) { clearTimeout(pendingUndoTimer); pendingUndoTimer = null; }
+  pendingUndoHit = false;
+}
+
+/* 撤销指定索引的一笔；index 无效（-1）时撤销最后一笔，并压入重做栈 */
+function doUndoAt(index) {
+  const i = (Number.isInteger(index) && index >= 0 && index < strokes.length)
+    ? index : strokes.length - 1;
+  if (i < 0) return;
+  pushRedo(strokes[i]);
+  strokes.splice(i, 1);
+  if (selectedIndex >= strokes.length) selectedIndex = -1;
+  requestRedraw();
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.button !== 2) return; // 左键逻辑在上方，右键只走手势
+  rightHeld = true;
+  rightHoldFired = false;
+  // 长按清空只在空白处启动；点在标注内容上完全不触发
+  if (hitTest(getPoint(e)) >= 0) return;
+  hintTimer = setTimeout(() => {
+    hintTimer = null;
+    if (rightHeld) showHoldHint();
+  }, 2000);
+  rightHoldTimer = setTimeout(() => {
+    rightHoldTimer = null;
+    if (!rightHeld) return;
+    rightHoldFired = true;
+    lastRightClickAt = 0;
+    cancelPendingUndo();
+    if (strokes.length) {
+      closeTextEditor();
+      strokes = [];
+      current = null;
+      eraserDown = false;
+      selectedIndex = -1;
+      clearRedo();
+      requestRedraw();
+      showClearedHint();
+    } else {
+      hideHoldHint();
+    }
+  }, 3000);
+});
+
+window.addEventListener('pointerup', (e) => {
+  if (e.button !== 2) return;
+  rightHeld = false;
+  if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
+  if (rightHoldTimer) { clearTimeout(rightHoldTimer); rightHoldTimer = null; }
+  const el = holdHintEl();
+  if (el && !el.classList.contains('done')) hideHoldHint();
+});
+
 canvas.addEventListener('contextmenu', (e) => {
   e.preventDefault();
-  if (!annotating) return;
+  if (rightHoldFired) return; // 长按已清空的那一次不再参与单击/双击判定
   const now = Date.now();
-  if (now - lastRightClick < 450) {
-    bridge.quickCloseAnnotate();
-    lastRightClick = 0;
-  } else {
-    lastRightClick = now;
+  if (now - lastRightClickAt < 450) {
+    // 双击右键 → 退出标注（保留原有行为），并取消单击撤销
+    cancelPendingUndo();
+    lastRightClickAt = 0;
+    if (annotating) bridge.quickCloseAnnotate();
+    return;
   }
+  lastRightClickAt = now;
+  if (!annotating) return;
+  cancelPendingUndo();
+  pendingUndoHit = true;
+  pendingUndoIndex = hitTest(getPoint(e)); // -1 = 空白处 → 撤销最后一笔
+  // 留出双击判定窗口，避免双击时先误撤销一笔
+  pendingUndoTimer = setTimeout(() => {
+    pendingUndoTimer = null;
+    if (!pendingUndoHit || rightHoldFired || rightHeld) return;
+    pendingUndoHit = false;
+    doUndoAt(pendingUndoIndex);
+  }, 470);
 });
 
 /* ==================== 右下角缩放 ==================== */

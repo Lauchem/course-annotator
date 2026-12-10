@@ -145,7 +145,9 @@ function createWindows() {
   panelWindow.setIgnoreMouseEvents(true);
   panelWindow.loadFile(path.join(__dirname, 'panel.html'));
 
-  const tw = 1200, th = TOOLBAR_H;
+  // 全展开控制条实际内容宽度约 1627px（CSS px @125% DPI），初始给足避免首帧裁切；
+  // 后续由 syncWidth 按真实内容精确贴合。上限同步放宽到 1840。
+  const tw = Math.min(1680, Math.max(1200, Math.round(d.width - 40))), th = TOOLBAR_H;
   let tX = Math.round((d.width - tw) / 2), tY = 16;
   if (config.toolbarPos && Number.isFinite(config.toolbarPos.x) && Number.isFinite(config.toolbarPos.y)) {
     tX = Math.min(Math.max(0, config.toolbarPos.x), d.width - 80);
@@ -166,7 +168,7 @@ function createWindows() {
   toolbarWindow.setAlwaysOnTop(true, 'screen-saver');
   // 双保险：即使系统 DPI 变化，高度也始终锁定，杜绝折叠/移动后越变越高
   toolbarWindow.setMinimumSize(80, TOOLBAR_H);
-  toolbarWindow.setMaximumSize(1600, TOOLBAR_H);
+  toolbarWindow.setMaximumSize(1840, TOOLBAR_H);
   toolbarWindow.loadFile(path.join(__dirname, 'toolbar.html'));
 
   // 控制条位置记忆：拖动后保存 x/y（宽度变化不改 x，不受影响）
@@ -337,14 +339,15 @@ function minimizePanel() {
   notifyTrayMode();
 }
 
-// 隐藏：藏画板 + 藏控制条 + 显示悬浮球
+// 隐藏：仅收起控制条并显示悬浮球；画板保持可见，标注中仍可继续书写
 function enterMiniMode() {
   trayMode = false;
   taskbarMin = false;
   panelHidden = true;
   if (panelWindow) {
     if (panelWindow.isMinimized()) panelWindow.restore();
-    panelWindow.hide();
+    // 不再连带隐藏画板：隐藏控制条 ≠ 最小化，标注状态与书写都不受影响
+    if (!panelWindow.isVisible()) panelWindow.show();
     applyTopLevels();
   }
   if (toolbarWindow) toolbarWindow.hide();
@@ -710,11 +713,15 @@ ipcMain.on('save-toolbar-fold-state', (_, state) => {
 ipcMain.on('set-toolbar-width', (_, width) => {
   if (!toolbarWindow || toolbarWindow.isDestroyed()) return;
   width = num(width, 1200);
-  width = Math.max(80, Math.min(1600, Math.round(width)));
+  width = Math.max(80, Math.min(1840, Math.round(width)));
   const b = toolbarWindow.getBounds();
   if (Math.abs(b.width - width) < 2 && Math.abs(b.height - TOOLBAR_H) < 2) return;
+  // 宽度增大时以原中心为锚点左移，避免向右扩展把尾部按钮顶出屏幕右缘
+  const work = screen.getPrimaryDisplay().workArea;
+  let nx = Math.round(b.x + (b.width - width) / 2);
+  nx = Math.max(work.x, Math.min(nx, work.x + work.width - width));
   // 高度必须写死：用 b.height 会在 DPI 换算下每次 setBounds 累积增高
-  toolbarWindow.setBounds({ x: b.x, y: b.y, width, height: TOOLBAR_H });
+  toolbarWindow.setBounds({ x: nx, y: b.y, width, height: TOOLBAR_H });
   raiseToolbar();
 });
 

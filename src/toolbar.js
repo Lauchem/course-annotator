@@ -4,6 +4,7 @@ const bar = $('bar');
 const btnMode = $('btn-mode');
 const btnToggle = $('btn-toggle');
 const btnUndo = $('btn-undo');
+const btnRedo = $('btn-redo');
 const btnClear = $('btn-clear');
 const btnSave = $('btn-save');
 const btnTop = $('btn-top');
@@ -160,6 +161,7 @@ bridge.onTrayModeChanged((v) => {
 btnToggle.addEventListener('click', () => bridge.setAnnotating(!annotating));
 btnAdjust.addEventListener('click', () => bridge.setAdjustMode(!adjustMode));
 btnUndo.addEventListener('click', () => bridge.boardCommand('undo'));
+btnRedo.addEventListener('click', () => bridge.boardCommand('redo'));
 btnClear.addEventListener('click', () => bridge.boardCommand('clear'));
 
 $('colors').addEventListener('click', (e) => {
@@ -170,7 +172,7 @@ $('colors').addEventListener('click', (e) => {
   bridge.boardCommand('color', color);
 });
 
-/* ---------- 绘制工具：画笔/直线/矩形/椭圆/箭头/文字/小手选择 ---------- */
+/* ---------- 绘制工具：画笔/直线/矩形/椭圆/箭头/文字/小手选择/橡皮擦 ---------- */
 $('tools').addEventListener('click', (e) => {
   const b = e.target.closest('.tool');
   if (!b) return;
@@ -253,7 +255,13 @@ window.addEventListener('keydown', (e) => {
     bridge.resizePanel('toggle-full');
     return;
   }
-  if ((e.ctrlKey || e.metaKey) && key === 'z') {
+  if ((e.ctrlKey || e.metaKey) && key === 'y') {
+    e.preventDefault();
+    bridge.boardCommand('redo');
+  } else if ((e.ctrlKey || e.metaKey) && key === 'z' && e.shiftKey) {
+    e.preventDefault();
+    bridge.boardCommand('redo');
+  } else if ((e.ctrlKey || e.metaKey) && key === 'z') {
     e.preventDefault();
     bridge.boardCommand('undo');
   } else if ((e.ctrlKey || e.metaKey) && key === 'e') {

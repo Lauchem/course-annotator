@@ -34,10 +34,12 @@
 | --- | --- |
 | 🖊️ 透明置顶画板 | 默认鼠标穿透；开启标注即在屏幕上书写，标记始终置顶可见 |
 | ✎ 全套形状工具 | 画笔 / 直线 / 矩形 / 椭圆 / **实心箭头** / 文字，像微信截图一样拖动绘制 |
-| ✋ 小手选择工具 | 点选任意标注后拖动移位、拖四角缩放（文字同步改字号）、Delete 删除 |
+| 🧽 橡皮擦 | 按住拖动**局部擦除**划过的片段（范围随粗细变化）；擦除笔迹也可撤销 / 重做 |
+| ✋ 小手选择工具 | 点选任意标注后拖动移位、拖四角缩放（文字同步改字号）、Delete 删除；光标随手形 / 箭头切换 |
+| 🖱️ 右键手势 | 标注上单击右键删该笔、空白处单击撤销上一笔（可连续撤销）；空白处长按 3 秒清空；双击退出标注 |
 | ⧉ 定格 | 截取画板区域画面冻结为静态图，解决视频画面变化导致标注对不准；可导出「背景+标注」合成图 |
-| 🎨 颜色与粗细 | 8 种颜色、1~24 px 粗细，对所有工具生效 |
-| ↩️ 撤销 / 清空 / 保存 | 退笔、清屏、导出透明底 PNG |
+| 🎨 颜色与粗细 | 8 种颜色、1~24 px 粗细，对所有工具（含橡皮擦）生效；画笔 / 橡皮光标实时跟随粗细 |
+| ↩️ 撤销 / 重做 / 清空 / 保存 | 退笔、反撤销（Ctrl+Y）、清屏、导出透明底 PNG |
 | 🪟 控制条三态 | 完整 / 简易 / 折叠，位置与状态自动记忆；顶部居中、可拖动 |
 | 📐 画板调整 | 标注关闭时可鼠标拖动画面移位、拖右下角手柄缩放，支持全屏铺满 |
 | 🔽 最小化 / 隐藏 | 最小化到任务栏（点图标来回切换）；隐藏为可拖动的悬浮球 |
@@ -47,10 +49,11 @@
 
 ## 下载与安装
 
-前往 [GitHub Releases 页面](https://github.com/Lauchem/course-annotator/releases/tag/v1.0) 下载安装包：
+前往 [GitHub Releases 页面](https://github.com/Lauchem/course-annotator/releases/tag/v1.1) 下载安装包：
 
-- **[CourseAnnotator_v1.0_x86.exe](https://github.com/Lauchem/course-annotator/releases/download/v1.0/CourseAnnotator_v1.0_x86.exe)**（约 58 MB，推荐）：32 位程序，兼容 32 / 64 位 Windows 10 / 11。
-- **[CourseAnnotator_v1.0_x64.exe](https://github.com/Lauchem/course-annotator/releases/download/v1.0/CourseAnnotator_v1.0_x64.exe)**（约 67 MB）：64 位程序，架构与系统一致。
+- **[CourseAnnotator_v1.1_x64.exe](https://github.com/Lauchem/course-annotator/releases/download/v1.1/CourseAnnotator_v1.1_x64.exe)**（约 67 MB）：64 位程序，适用于 64 位 Windows 10 / 11。
+
+> v1.0 曾提供 x86 精简版；自 v1.1 起仅提供 x64 版本（与稳定开发线一致）。如需 32 位版本可继续下载 v1.0 的 x86 包。
 
 双击安装，桌面与开始菜单会生成「网课标注」快捷方式。默认安装目录为 `...\Programs\course-annotator`。
 
@@ -80,7 +83,9 @@
 | 驻留系统托盘 | `Alt+T` |
 | 清空标注 | `Alt+C` |
 
-其他：`Ctrl+Z` 撤销 · `Ctrl+E` 清空 · `Ctrl+S` 保存 · 方向键移动画板（标注关闭且可调整时，需控制条有焦点）。
+其他：`Ctrl+Z` 撤销 · `Ctrl+Y` / `Ctrl+Shift+Z` 重做 · `Ctrl+E` 清空 · `Ctrl+S` 保存 · 方向键移动画板（标注关闭且可调整时，需控制条有焦点）。
+
+画板内右键：**单击标注删该笔** · **单击空白撤销上一笔**（可连续撤销到空）· **空白处长按 3 秒清空**（按住满 2 秒才弹提示）· **双击退出标注**。
 
 ## 技术栈
 
@@ -98,7 +103,7 @@ course-annotator/
 ├── LICENSE            # CC BY-NC 4.0 禁止商用许可
 ├── 使用说明.md         # 完整使用说明
 ├── screenshots/       # 界面截图
-├── releases/          # v1.0 安装包（x86 / x64）
+├── releases/          # v1.1 安装包（x64）
 └── src/               # Electron 源码
     ├── main.js        # 主进程：窗口、托盘、快捷键、IPC
     ├── panel.*        # 透明画板：绘制、选择、定格

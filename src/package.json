@@ -1,6 +1,6 @@
 {
   "name": "course-annotator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "网课标注 - 透明置顶勾画工具",
   "main": "main.js",
   "scripts": {
@@ -31,7 +31,7 @@
       "target": [
         { "target": "nsis", "arch": ["x64"] }
       ],
-      "artifactName": "网课标注_v1.0_安装版_x64.${ext}"
+      "artifactName": "网课标注_v1.1_安装版_x64.${ext}"
     },
     "nsis": {
       "oneClick": false,
