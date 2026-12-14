@@ -27,6 +27,15 @@ let lastTaskbarRestoreAt = 0;  // 任务栏图标 restore 引起的聚焦时间�
 let lastCanvasPointerAt = 0;   // 画布上按下鼠标的时间戳（绘制时聚焦画板不应最小化）
 
 /* ================= 配置记忆 ================= */
+// 免安装绿色版：配置存到用户放置程序的目录，实现拷走即用、不写系统 AppData。
+// - 单文件 portable：electron-builder 会设置 PORTABLE_EXECUTABLE_DIR = 用户双击 exe 的目录，
+//   而 app.getPath('exe') 指向临时释放目录（退出即删），必须优先用该环境变量。
+// - 解压绿色版：exe 同级有 .portable 标记，用 exe 所在目录。
+// - 正式安装版：两者都没有，行为完全不变。
+const PORTABLE_DIR = process.env.PORTABLE_EXECUTABLE_DIR;
+const EXE_DIR = path.dirname(app.getPath('exe'));
+const GREEN_DIR = PORTABLE_DIR || (fs.existsSync(path.join(EXE_DIR, '.portable')) ? EXE_DIR : null);
+if (GREEN_DIR) app.setPath('userData', path.join(GREEN_DIR, 'user-data'));
 const CONFIG_PATH = path.join(app.getPath('userData'), 'annotator-config.json');
 const DEFAULT_SHORTCUTS = {
   toggleAnnotate: 'Alt+A',   // 开启/关闭标注

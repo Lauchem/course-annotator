@@ -3,6 +3,7 @@ node_modules/
 
 # 构建产物
 dist/
+dist-*/
 *.log
 
 # 安装包较大，仅通过 GitHub Releases 分发，不纳入 git 仓库
